@@ -64,6 +64,18 @@ describe('verifyMx', () => {
 		assert.deepEqual(lookups(), ['xn--bcher-kva.de']);
 	});
 
+	for (const input of ['user@example.com/path', 'example.com\\path', 'example.com?query', 'example.com#fragment']) {
+		it(`rejects a URL suffix without looking up a truncated domain: ${input}`, async () => {
+			assert.equal(await verifyMx(input, { failOpen: true }), false);
+			assert.equal(resolveMx.mock.callCount(), 0);
+		});
+	}
+
+	it('allows URL punctuation in the local part', async () => {
+		assert.equal(await verifyMx('a/b?c#d@example.com'), true);
+		assert.deepEqual(lookups(), ['example.com']);
+	});
+
 	for (const input of ['', '   ', '@', 'user@', null, undefined, 42]) {
 		it(`returns false without touching DNS for invalid input: ${String(input)}`, async () => {
 			assert.equal(await verifyMx(input), false);

@@ -46,7 +46,11 @@ const verifyMx = async (input, options = {}) => {
 
 	if (options.validateSyntax && !emailValidator(input)) return false;
 
-	const domain = domainToASCII(input.slice(input.lastIndexOf('@') + 1).trim());
+	const rawDomain = input.slice(input.lastIndexOf('@') + 1).trim();
+	// domainToASCII treats URL delimiters as the end of the host.
+	if ((/[/\\?#]/).test(rawDomain)) return false;
+
+	const domain = domainToASCII(rawDomain);
 	if (!domain) return false;
 
 	try {
